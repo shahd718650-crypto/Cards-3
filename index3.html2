@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>Family Routine Sentences</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f7f7f9; color: #111; }
+    .top { position: sticky; top: 0; background: #f7f7f9; padding: 10px 0 12px; border-bottom: 1px solid #ddd; z-index: 2; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .hint { font-size: 13px; color: #555; margin: 0 0 10px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button { font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid #ccc; background: #fff; }
+    input { flex: 1; min-width: 180px; }
+    button { cursor: pointer; background: #1d4ed8; color: #fff; border: none; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .num { font-weight: 700; color: #1d4ed8; margin-right: 6px; }
+    .en { font-size: 16px; line-height: 1.45; }
+    .say { background: #0f766e; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Daily Routine Sentences</h1>
+    <p class="hint">Tap "Listen" to hear each sentence (uses your device's built-in English voice).</p>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search sentences..." oninput="render()" />
+      <select id="rate" onchange="render()">
+        <option value="1">Normal (1.0x)</option>
+        <option value="0.85">Slow (0.85x)</option>
+        <option value="1.15">Fast (1.15x)</option>
+      </select>
+      <button onclick="stopSpeech()">Stop</button>
+    </div>
+  </div>
+  <div id="list"></div>
+
+  <script>
+    const sentences = [
+      "We open the blinds to welcome morning light at 7:00 AM.",
+      "I wake up early and make my bed before breakfast.",
+      "We drink warm water and prepare for the day.",
+      "Please wash your face and brush your teeth.",
+      "Let's have a healthy breakfast together.",
+      "I pack my bag and check my schedule.",
+      "We leave the house on time.",
+      "Let's review the lesson before class starts.",
+      "Can you repeat that sentence slowly, please?",
+      "I am taking notes during the session.",
+      "We finish our tasks and tidy up the desk.",
+      "Let's have lunch and take a short break.",
+      "I call my family to check in.",
+      "We go for a walk in the afternoon.",
+      "Let's practice speaking English for ten minutes.",
+      "I organize my files and plan tomorrow.",
+      "We prepare dinner together in the kitchen.",
+      "Please set the table for everyone.",
+      "Let's talk about how our day went.",
+      "I turn off the lights and get ready for sleep.",
+      "Good morning! Did you sleep well?",
+      "Time to get up, everyone.",
+      "Let's say a quick morning prayer.",
+      "I'm stretching before I start moving.",
+      "Please open the window for fresh air.",
+      "Let's fold the blankets neatly.",
+      "Who wants eggs or yogurt for breakfast?",
+      "Pour a glass of water, please.",
+      "Don't forget to take your vitamins.",
+      "Let's wipe down the kitchen counter.",
+      "Put your dirty clothes in the hamper.",
+      "Check the weather before choosing your outfit.",
+      "Where did you put your keys?",
+      "I'm putting on my shoes now.",
+      "Do you have your phone and charger?",
+      "Lock the front door behind you.",
+      "Have a safe and productive day!",
+      "I'm heading out now, see you later.",
+      "We arrived right on schedule.",
+      "Please wait a moment while I get ready.",
+      "Let's go over the main points first.",
+      "How do you pronounce this word?",
+      "Try saying it one more time with confidence.",
+      "Great job! Your pronunciation is improving.",
+      "Let's write down three new words today.",
+      "Do you need any help with this exercise?",
+      "Take your time; there is no rush.",
+      "Let's pause here and ask questions.",
+      "I finished the first part of my work.",
+      "Let's save our progress before closing.",
+      "Time for a quick stretch away from the screen.",
+      "Let's heat up the food and eat together.",
+      "Pass the bread, please.",
+      "This meal tastes really delicious.",
+      "Thank you for cooking today.",
+      "Let's clear the plates and load the dishwasher.",
+      "Take out the trash before it gets full.",
+      "I need to run a quick errand nearby.",
+      "Let's make a grocery list before shopping.",
+      "Did we run out of milk or fruit?",
+      "Let's compare prices and pick the best quality.",
+      "Keep the receipt in case we need it.",
+      "We're back home with the bags.",
+      "Put the cold items in the fridge first.",
+      "Let's sweep the living room floor.",
+      "The house feels so clean and calm now.",
+      "Let's rest for twenty minutes.",
+      "Would you like some herbal tea or warm milk?",
+      "I'm going to read for a little while.",
+      "Let's watch a short episode together.",
+      "Turn the volume down just a bit, please.",
+      "It's almost time to start dinner.",
+      "Wash the vegetables thoroughly under running water.",
+      "Chop the onions and herbs carefully.",
+      "Stir the pot so it doesn't stick.",
+      "Let's set out bowls, spoons, and napkins.",
+      "Everyone, come to the table, please.",
+      "Let's eat slowly and enjoy our food.",
+      "Who wants fruit after dinner?",
+      "Let's wash the dishes and dry the sink.",
+      "Tomorrow's plan is already written down.",
+      "I'm laying out my clothes for tomorrow.",
+      "Charge your phone and tablet overnight.",
+      "Let's check the alarm for tomorrow morning.",
+      "Lower the blinds and dim the lights.",
+      "Keep your voice down; some people are sleeping.",
+      "Good night! Sweet dreams.",
+      "See you in the morning.",
+      "Can you remind me about that appointment?",
+      "Let's double-check the spelling together.",
+      "I'm proud of your consistency today.",
+      "Small steps every day make a big difference.",
+      "Let's practice a short dialogue together.",
+      "Ask me a question in English.",
+      "I'll answer using a full sentence.",
+      "Let's translate this phrase naturally.",
+      "Don't worry about making mistakes.",
+      "Listening every day trains your ear.",
+      "Let's review the hardest sentences again.",
+      "We are ready for tomorrow's routine.",
+      "Thank you for practicing with me today.",
+      "Have a wonderful evening, everyone."
+    ];
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Speech synthesis is not supported on this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = parseFloat(document.getElementById("rate").value || "1");
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function render() {
+      const q = (document.getElementById("search").value || "").toLowerCase().trim();
+      const list = document.getElementById("list");
+      const filtered = sentences
+        .map((s, i) => ({ s, i: i + 1 }))
+        .filter(item => !q || item.s.toLowerCase().includes(q));
+
+      list.innerHTML = filtered.map(item => `
+        <div class="card">
+          <div class="en"><span class="num">#${item.i}</span>${item.s}</div>
+          <button class="say" onclick="speak(${JSON.stringify(item.s)})">Listen</button>
+        </div>
+      `).join("") || "<p>No matching sentences.</p>";
+    }
+
+    render();
+  </script>
+</body>
+</html>
